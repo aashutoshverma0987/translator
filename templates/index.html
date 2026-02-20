@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Translator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        *{
+            box-sizing:border-box;
+            font-family:"Segoe UI",sans-serif;
+        }
+
+        body{
+            margin:0;
+            min-height:100vh;
+            background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+
+        .app{
+            width:100%;
+            max-width:1200px;
+            background:rgba(255,255,255,0.95);
+            border-radius:18px;
+            padding:25px;
+            box-shadow:0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:5px;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:#555;
+            margin-bottom:25px;
+        }
+
+        /* ---------- Translator Section ---------- */
+        .translator{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:20px;
+        }
+
+        .panel{
+            display:flex;
+            flex-direction:column;
+        }
+
+        label{
+            font-weight:600;
+            margin-bottom:8px;
+        }
+
+        textarea{
+            height:220px;
+            padding:15px;
+            border-radius:12px;
+            border:1px solid #ccc;
+            font-size:15px;
+            resize:none;
+            outline:none;
+        }
+
+        textarea:focus{
+            border-color:#2c5364;
+        }
+
+        .output{
+            background:#f4f7fb;
+        }
+
+        .top-controls{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:15px;
+            flex-wrap:wrap;
+            gap:10px;
+        }
+
+        select{
+            padding:10px 14px;
+            border-radius:10px;
+            font-size:15px;
+        }
+
+        .buttons{
+            margin-top:15px;
+            text-align:center;
+        }
+
+        button{
+            padding:10px 30px;
+            margin:5px;
+            font-size:15px;
+            border:none;
+            border-radius:30px;
+            cursor:pointer;
+            color:white;
+            background:linear-gradient(135deg,#0f2027,#2c5364);
+            transition:.3s;
+        }
+
+        button:hover{
+            transform:translateY(-2px);
+            box-shadow:0 10px 20px rgba(0,0,0,0.25);
+        }
+
+        .copy{
+            background:linear-gradient(135deg,#11998e,#38ef7d);
+        }
+
+        .clear{
+            background:linear-gradient(135deg,#ff416c,#ff4b2b);
+        }
+
+        /* ---------- History Section ---------- */
+        .history{
+            margin-top:30px;
+        }
+
+        .history h3{
+            margin-bottom:10px;
+        }
+
+        .history-box{
+            background:#f7f9fc;
+            border-radius:12px;
+            padding:15px;
+            max-height:260px;
+            overflow-y:auto;
+        }
+
+        .history-item{
+            background:white;
+            border-radius:10px;
+            padding:12px;
+            margin-bottom:10px;
+            border-left:5px solid #2c5364;
+        }
+
+        .history-item small{
+            color:#555;
+        }
+
+        footer{
+            text-align:center;
+            margin-top:15px;
+            font-size:13px;
+            color:#777;
+        }
+
+        @media(max-width:900px){
+            .translator{
+                grid-template-columns:1fr;
+            }
+        }
+    </style>
+
+    <script>
+        function copyTranslation(){
+            let t=document.getElementById("translated");
+            t.select();
+            document.execCommand("copy");
+            alert("Translation copied!");
+        }
+    </script>
+</head>
+
+<body>
+
+<div class="app">
+    <h1> Language Translator</h1>
+    <p class="subtitle">Multi-Language Translation </p>
+
+    <form method="POST">
+
+        <div class="top-controls">
+            <select name="language">
+                {% for key in [
+                'en-fr','en-hi','en-de','en-es','en-it','en-ru','en-zh','en-ja','en-ko','en-ar',
+                'en-pt','en-nl','en-sv','en-pl','en-tr','en-id','en-vi','en-th','en-el','en-ro'] %}
+                <option value="{{key}}" {{ 'selected' if key==selected_lang }}>{{ key }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="translator">
+            <div class="panel">
+                <label>Input Text</label>
+                <textarea name="text" placeholder="Enter text here...">{{ original_text }}</textarea>
+            </div>
+
+            <div class="panel">
+                <label>Translated Text</label>
+                <textarea id="translated" class="output" readonly>{{ translated_text }}</textarea>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button type="submit">Translate</button>
+            <button type="button" class="copy" onclick="copyTranslation()">Copy</button>
+            <button type="submit" name="clear" class="clear">Clear History</button>
+        </div>
+    </form>
+
+    <div class="history">
+        <h3> Translation History</h3>
+        <div class="history-box">
+            {% for h in history %}
+            <div class="history-item">
+                <small><b>{{ h.lang }}</b></small><br>
+                <b>Input:</b> {{ h.input }}<br>
+                <b>Output:</b> {{ h.output }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer>
+         2026 Advanced Translator Web App
+    </footer>
+</div>
+
+</body>
+</html>
